@@ -1,0 +1,969 @@
+/* style.css - ฉบับสมบูรณ์ */
+
+/* 1. การตั้งค่าตัวแปรสีและฟอนต์ (Variables) */
+:root {
+    --bg-color: #f8f9fa;
+    /* สีพื้นหลังเว็บ (ขาวควันบุหรี่) */
+    --card-bg: #ffffff;
+    /* สีพื้นหลังการ์ด (ขาว) */
+    --text-primary: #1f1f1f;
+    /* สีตัวอักษรหลัก (เกือบดำ) */
+    --text-secondary: #5f6368;
+    /* สีตัวอักษรรอง (เทาเข้ม) */
+    --input-bg: #e0e0e0;
+    /* สีพื้นหลังช่องกรอก (เทาตามภาพ) */
+    --focus-border: #000000;
+    /* สีขอบเมื่อกดพิมพ์ (ดำ) */
+    --error-color: #d93025;
+    /* สีแจ้งเตือน Error (แดง) */
+    --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 2. การตั้งค่าพื้นฐาน (Global Reset) */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* 3. ส่วนหัว (Header) */
+.top-header {
+    width: 100%;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #dadce0;
+    background-color: var(--card-bg);
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--text-primary);
+}
+
+.logo-circle {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    /* ตัดขอบรูปให้เป็นวงกลม */
+    background-color: #000;
+    /* รองพื้นสีดำกรณีรูปไม่เต็ม */
+}
+
+.logo-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 4. กล่องเนื้อหาหลัก (Main Container & Card) */
+.main-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-card {
+    background: var(--card-bg);
+    width: 100%;
+    max-width: 480px;
+    /* ขยายความกว้างเล็กน้อยให้ดูไม่อึดอัด */
+    padding: 40px;
+    /* เงาบางๆ ให้ดูลอยขึ้นมานิดนึง */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+/* 5. ฟอร์มและช่องกรอกข้อมูล (Forms & Inputs) */
+.form-group {
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* สไตล์พื้นฐานของ Input ทั้งหมด (Email Group, Password, OTP) */
+.email-input-group,
+.password-input,
+.otp-input {
+    width: 100%;
+    height: 50px;
+    background-color: var(--input-bg);
+    /* พื้นหลังสีเทา */
+    border: 1px solid transparent;
+    /* ซ่อนขอบไว้ก่อน */
+    border-radius: 12px;
+    /* มุมโค้งมนตามภาพ */
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+/* เอฟเฟกต์ตอนกดพิมพ์ (Focus) - เปลี่ยนพื้นเป็นขาว + มีขอบดำ */
+.email-input-group:focus-within,
+.password-input:focus,
+.otp-input:focus {
+    background-color: #ffffff;
+    border-color: var(--focus-border);
+    box-shadow: 0 0 0 1px var(--focus-border);
+    /* เพิ่มเงาขอบเล็กน้อย */
+}
+
+/* การจัดวางพิเศษสำหรับ Email Input Group (@siam.edu) */
+.email-input-group {
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+}
+
+.email-input-group input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    height: 100%;
+    font-size: 1rem;
+    color: var(--text-primary);
+    text-align: right;
+    /* พิมพ์ชิดขวา */
+    padding-right: 5px;
+}
+
+.email-domain {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 1rem;
+    user-select: none;
+}
+
+/* การจัดวางสำหรับ Password Input */
+.password-input {
+    padding: 0 15px;
+    outline: none;
+    color: var(--text-primary);
+}
+
+/* 6. หน้า OTP (OTP Section) */
+.otp-icon-container {
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: center;
+}
+
+.otp-label {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+}
+
+.otp-group {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    /* ระยะห่างระหว่างช่อง */
+    margin-bottom: 30px;
+}
+
+.otp-input {
+    width: 50px;
+    /* ขนาดกล่องสี่เหลี่ยม */
+    height: 55px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    padding: 0;
+}
+
+/* 7. ลิงก์และปุ่ม (Links & Buttons) */
+.links-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    margin-bottom: 35px;
+    font-size: 0.85rem;
+}
+
+.links-container a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.links-container a:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+}
+
+.btn-confirm {
+    background-color: #000000;
+    /* ดำสนิท */
+    color: #ffffff;
+    border: none;
+    padding: 12px 50px;
+    font-size: 1rem;
+    border-radius: 30px;
+    /* ทรงแคปซูล */
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.2s, transform 0.1s;
+    display: inline-block;
+}
+
+.btn-confirm:hover {
+    opacity: 0.85;
+    /* จางลงนิดนึงตอนเอาเมาส์ชี้ */
+}
+
+.btn-confirm:active {
+    transform: scale(0.98);
+    /* ยุบลงนิดนึงตอนกด */
+}
+
+/* 8. กล่องข้อความแจ้งเตือน (Message Box) */
+#message-box,
+#error-msg {
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    padding: 10px;
+    border-radius: 8px;
+    display: none;
+}
+
+/* --- Edit Profile Styles --- */
+.user-nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-weight: 500;
+}
+
+.nav-avatar {
+    width: 35px;
+    height: 35px;
+    background-color: #50e3c2;
+    /* สีเขียวตามภาพ */
+    border-radius: 50%;
+}
+
+.profile-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.section-title {
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+/* Avatar Edit Area */
+.avatar-wrapper {
+    position: relative;
+    width: 150px;
+}
+
+.main-avatar {
+    width: 150px;
+    height: 150px;
+    background-color: #50e3c2;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+}
+
+.btn-edit-photo {
+    position: absolute;
+    bottom: 5px;
+    right: -10px;
+    background: #e0e0e0;
+    padding: 5px 15px;
+    border-radius: 15px;
+    border: 1px solid #999;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+/* Info Section */
+.info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.info-input {
+    width: 100%;
+    max-width: 400px;
+    background-color: #e0e0e0;
+    border: 1px solid #ccc;
+    padding: 12px 20px;
+    border-radius: 15px;
+    font-size: 1rem;
+    outline: none;
+}
+
+/* Mode Selection (Radio) */
+.mode-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.radio-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.radio-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid #999;
+}
+
+.gray-dot {
+    background-color: #666;
+}
+
+.white-dot {
+    background-color: #fff;
+}
+
+/* --- Dark Mode Logic --- */
+[data-theme="dark"] {
+    --bg-color: #1a1a1a;
+    --card-bg: #2d2d2d;
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b0;
+    --input-bg: #3d3d3d;
+}
+
+[data-theme="dark"] .top-header {
+    background-color: #2d2d2d;
+    border-color: #444;
+}
+
+[data-theme="dark"] .info-input {
+    background-color: #3d3d3d;
+    border-color: #555;
+    color: white;
+}
+
+/* --- Modal สำหรับครอบรูป --- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: var(--card-bg);
+    padding: 20px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+}
+
+.img-container {
+    width: 100%;
+    max-height: 400px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+}
+
+.btn-cancel {
+    background: #e0e0e0;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 50px;
+    cursor: pointer;
+}
+
+/* ปรับปรุง nav-avatar ให้รองรับรูปภาพ */
+.nav-avatar {
+    width: 35px;
+    height: 35px;
+    background-color: #50e3c2;
+    border-radius: 50%;
+    background-position: center;
+    background-size: cover;
+    transition: all 0.3s ease;
+}
+
+/* ========================================== */
+/* DASHBOARD STYLES - สไตล์สำหรับหน้า Dashboard */
+/* ========================================== */
+
+/* Dashboard Body */
+.dashboard-body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* Header สำหรับ Dashboard */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.current-course-code {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.user-name {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.profile-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #4ade80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Dashboard Container */
+.dashboard-container {
+    display: flex;
+    height: calc(100vh - 73px);
+    overflow: hidden;
+}
+
+/* ========== SIDEBAR (ซ้าย) ========== */
+.sidebar {
+    width: 250px;
+    background-color: #f1f3f4;
+    border-right: 1px solid #dadce0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 15px;
+    overflow-y: auto;
+}
+
+.teacher-sidebar {
+    justify-content: space-between;
+}
+
+/* Courses Section */
+.sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.course-btn {
+    background-color: #e0e0e0;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    text-align: center;
+    display: block;
+}
+
+.course-btn:hover {
+    background-color: #d0d0d0;
+}
+
+.course-btn.active {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+/* New Chat Button */
+.new-chat-btn {
+    background-color: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 25px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 20px;
+}
+
+.new-chat-btn:hover {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+/* History Section */
+.history-section {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 20px;
+}
+
+.history-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.history-item {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-item:hover {
+    background-color: #e8e8e8;
+    color: var(--text-primary);
+}
+
+/* Sidebar Profile */
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 10px;
+    background-color: #ffffff;
+    border-radius: 15px;
+    margin-top: auto;
+}
+
+.profile-circle-small {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #4ade80;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-circle-small img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+}
+
+.logout-link {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+    display: block;
+}
+
+.logout-link:hover {
+    color: var(--error-color);
+    text-decoration: underline;
+}
+
+/* ========== MAIN CONTENT (กลาง) ========== */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    overflow: hidden;
+}
+
+/* Chat Container (สำหรับนักศึกษา) */
+.chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+.welcome-message {
+    text-align: center;
+    margin-top: 100px;
+}
+
+.welcome-message h2 {
+    font-size: 2rem;
+    color: var(--text-primary);
+    margin-bottom: 15px;
+}
+
+.welcome-message p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
+/* Chat Messages */
+.chat-message {
+    margin-bottom: 20px;
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.user-message {
+    justify-content: flex-end;
+}
+
+.ai-message {
+    justify-content: flex-start;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 15px 20px;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.user-message .message-content {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+.ai-message .message-content {
+    background-color: #f1f3f4;
+    color: var(--text-primary);
+}
+
+/* Chat Input */
+.chat-input-container {
+    padding: 20px 30px;
+    border-top: 1px solid #dadce0;
+    background-color: #ffffff;
+}
+
+.chat-input-wrapper {
+    display: flex;
+    align-items: center;
+    background-color: #f1f3f4;
+    border-radius: 25px;
+    padding: 8px 15px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.chat-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 1rem;
+    padding: 8px 12px;
+    color: var(--text-primary);
+}
+
+.send-btn {
+    background-color: #000000;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #ffffff;
+}
+
+.send-btn:hover {
+    opacity: 0.85;
+    transform: scale(1.05);
+}
+
+.send-btn:active {
+    transform: scale(0.95);
+}
+
+/* ========== TEACHER UPLOAD AREA ========== */
+.teacher-main {
+    padding: 40px;
+    align-items: center;
+    justify-content: center;
+}
+
+.upload-container {
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+}
+
+.upload-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 40px;
+}
+
+.upload-area {
+    border: 3px dashed #dadce0;
+    border-radius: 20px;
+    padding: 60px 40px;
+    background-color: #f8f9fa;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 30px;
+}
+
+.upload-area:hover {
+    border-color: #000000;
+    background-color: #f1f3f4;
+}
+
+.upload-area.drag-over {
+    border-color: #000000;
+    background-color: #e8f5e9;
+}
+
+.upload-icon {
+    color: #5f6368;
+    margin-bottom: 20px;
+}
+
+.upload-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.upload-subtext {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
+
+/* Upload Buttons */
+.upload-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.upload-btn,
+.drive-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.upload-btn {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+.upload-btn:hover {
+    opacity: 0.85;
+}
+
+.drive-btn {
+    background-color: #ffffff;
+    color: var(--text-primary);
+    border: 2px solid #dadce0;
+}
+
+.drive-btn:hover {
+    border-color: #000000;
+}
+
+/* File List */
+.file-list {
+    margin-top: 30px;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background-color: #f1f3f4;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.file-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.file-size {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.remove-btn {
+    background-color: transparent;
+    border: none;
+    font-size: 1.8rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.remove-btn:hover {
+    background-color: #dadce0;
+    color: var(--error-color);
+}
+
+/* ========== RIGHT SIDEBAR (ขวา - สำหรับอาจารย์) ========== */
+.right-sidebar {
+    width: 280px;
+    background-color: #f8f9fa;
+    border-left: 1px solid #dadce0;
+    padding: 30px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.placeholder-content {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 200px;
+    }
+
+    .right-sidebar {
+        display: none;
+    }
+
+    .upload-title {
+        font-size: 2rem;
+    }
+
+    .message-content {
+        max-width: 85%;
+    }
+}   

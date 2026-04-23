@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptMarket — Buy & Sell AI Prompts</title>
+  <meta name="description" content="Discover and trade premium AI prompts for ChatGPT, Claude, Midjourney and more.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <!-- Hero Section -->
+    <section style="text-align:center;padding:80px 24px 60px;">
+      <h1 style="font-size:3rem;margin-bottom:16px;">
+        <span style="background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Discover Premium</span><br>AI Prompts
+      </h1>
+      <p style="color:var(--text-secondary);font-size:1.1rem;max-width:600px;margin:0 auto 32px;">
+        The marketplace for high-quality prompts. Buy proven prompts or sell your expertise to thousands of users.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <a href="marketplace.html" class="btn btn-primary btn-lg">Browse Prompts</a>
+        <a href="create-prompt.html" class="btn btn-secondary btn-lg">Start Selling</a>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="container" style="margin-bottom:60px;">
+      <div class="stats-grid" id="homeStats"></div>
+    </section>
+
+    <!-- Featured Prompts -->
+    <section class="container" style="margin-bottom:60px;">
+      <h2 style="margin-bottom:24px;">🔥 Featured Prompts</h2>
+      <div class="prompt-grid" id="featuredPrompts">
+        <div class="empty-state"><h3>No prompts yet</h3><p>Be the first to list a prompt!</p></div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="container" style="margin-bottom:60px;">
+      <h2 style="text-align:center;margin-bottom:32px;">How It Works</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+        <div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;">🔍</div>
+          <h3>Discover</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:8px;">Browse thousands of tested prompts for any AI model</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;">💳</div>
+          <h3>Purchase</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:8px;">Buy with your wallet balance securely</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;">📋</div>
+          <h3>Use</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:8px;">Unlock, copy, and use prompts instantly</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>&copy; 2026 PromptMarket. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    UI.renderNavbar('home');
+    // Stats
+    const db = DB._getAll();
+    const approvedCount = db.prompts.filter(p => p.status === 'Approved').length;
+    const userCount = db.users.length;
+    const txnCount = db.transactions.filter(t => t.status === 'success').length;
+    document.getElementById('homeStats').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total Prompts</div><div class="stat-value">${approvedCount}</div></div>
+      <div class="stat-card"><div class="stat-label">Users</div><div class="stat-value">${userCount}</div></div>
+      <div class="stat-card"><div class="stat-label">Transactions</div><div class="stat-value">${txnCount}</div></div>
+      <div class="stat-card"><div class="stat-label">AI Models</div><div class="stat-value">${db.ai_models.length}</div></div>
+    `;
+    // Featured
+    const featured = DB.searchPrompts({}).slice(0, 6);
+    if (featured.length) {
+      document.getElementById('featuredPrompts').innerHTML = featured.map(p => UI.renderPromptCard(p)).join('');
+    }
+  </script>
+</body>
+</html>

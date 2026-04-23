@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="padding-top:40px;">
+      <div class="page-header"><h1>🛡️ Admin Dashboard</h1><p>Review and moderate prompt submissions</p></div>
+      <div id="alertBox"></div>
+      <div class="stats-grid" id="adminStats"></div>
+      <h2 style="margin-bottom:20px;">Pending Prompts</h2>
+      <div id="pendingList"></div>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Reject Prompt</h3>
+        <button class="modal-close" onclick="closeRejectModal()">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rejectReason">Rejection Reason *</label>
+        <textarea class="form-textarea" id="rejectReason" placeholder="Explain why this prompt is rejected..."></textarea>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeRejectModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmReject()">Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const session = Auth.requireAdmin();
+    if (session) {
+      UI.renderNavbar('admin');
+      let rejectingPromptId = null;
+
+      function render() {
+        const db = DB._getAll();
+        const pending = db.prompts.filter(p => p.status === 'Pending').length;
+        const approved = db.prompts.filter(p => p.status === 'Approved').length;
+        const rejected = db.prompts.filter(p => p.status === 'Rejected').length;
+        document.getElementById('adminStats').innerHTML = `
+          <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value">${pending}</div></div>
+          <div class="stat-card"><div class="stat-label">Approved</div><div class="stat-value">${approved}</div></div>
+          <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value">${rejected}</div></div>
+          <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">${db.users.length}</div></div>
+        `;
+
+        const pendingPrompts = DB.getPendingPrompts();
+        if (!pendingPrompts.length) {
+          document.getElementById('pendingList').innerHTML = '<div class="empty-state"><h3>No pending prompts</h3><p>All caught up! ✨</p></div>';
+          return;
+        }
+        document.getElementById('pendingList').innerHTML = pendingPrompts.map(p => `
+          <div class="card fade-in" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div style="flex:1;">
+                <h3 style="margin-bottom:4px;">${UI.escapeHtml(p.title)}</h3>
+                <p style="color:var(--text-muted);font-size:0.85rem;">by ${UI.escapeHtml(p._seller?.username || 'Unknown')} • ${UI.escapeHtml(p._model?.name || '')} • ฿${p.price.toFixed(2)}</p>
+                <p style="color:var(--text-secondary);margin-top:8px;font-size:0.9rem;">${UI.escapeHtml(p.description || '').substring(0, 200)}${(p.description?.length || 0) > 200 ? '...' : ''}</p>
+              </div>
+              <div style="display:flex;gap:8px;margin-left:16px;">
+                <a href="prompt-detail.html?id=${p.prompt_id}" class="btn btn-sm btn-secondary">View</a>
+                <button class="btn btn-sm btn-success" onclick="approvePrompt(${p.prompt_id})">Approve</button>
+                <button class="btn btn-sm btn-danger" onclick="openRejectModal(${p.prompt_id})">Reject</button>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      window.approvePrompt = function(id) {
+        if (!confirm('Approve this prompt?')) return;
+        try { DB.approvePrompt(id); UI.showAlert('alertBox', 'Prompt approved!', 'success'); render(); }
+        catch (err) { UI.showAlert('alertBox', err.message); }
+      };
+
+      window.openRejectModal = function(id) {
+        rejectingPromptId = id;
+        document.getElementById('rejectReason').value = '';
+        document.getElementById('rejectModal').classList.add('active');
+      };
+      window.closeRejectModal = function() {
+        rejectingPromptId = null;
+        document.getElementById('rejectModal').classList.remove('active');
+      };
+      window.confirmReject = function() {
+        const reason = document.getElementById('rejectReason').value.trim();
+        if (!reason) { alert('Please provide a rejection reason'); return; }
+        try { DB.rejectPrompt(rejectingPromptId, reason); closeRejectModal(); UI.showAlert('alertBox', 'Prompt rejected', 'warning'); render(); }
+        catch (err) { UI.showAlert('alertBox', err.message); }
+      };
+
+      render();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Listings — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="padding-top:40px;">
+      <div class="page-header">
+        <h1>📋 My Listings</h1>
+        <p>Track the status of your prompt listings</p>
+        <div class="page-header-actions">
+          <a href="create-prompt.html" class="btn btn-primary">+ New Prompt</a>
+          <a href="seller-dashboard.html" class="btn btn-secondary">📊 Dashboard</a>
+        </div>
+      </div>
+      <div id="alertBox"></div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterListings('all', this)">All</button>
+        <button class="tab-btn" onclick="filterListings('Pending', this)">Pending</button>
+        <button class="tab-btn" onclick="filterListings('Approved', this)">Approved</button>
+        <button class="tab-btn" onclick="filterListings('Rejected', this)">Rejected</button>
+      </div>
+
+      <div id="listingsContainer"></div>
+    </div>
+  </div>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const session = Auth.requireAuth();
+    if (session) {
+      UI.renderNavbar('listings');
+      let currentFilter = 'all';
+      function renderListings() {
+        let prompts = DB.getPromptsBySeller(session.user_id);
+        if (currentFilter !== 'all') prompts = prompts.filter(p => p.status === currentFilter);
+        if (!prompts.length) {
+          document.getElementById('listingsContainer').innerHTML = '<div class="empty-state"><h3>No listings found</h3><p>Create your first prompt!</p></div>';
+          return;
+        }
+        document.getElementById('listingsContainer').innerHTML = `
+          <div class="table-wrap"><table>
+            <thead><tr><th>Title</th><th>Model</th><th>Price</th><th>Status</th><th>Sales</th><th>Revenue</th><th>Created</th></tr></thead>
+            <tbody>${prompts.map(p => `
+              <tr style="cursor:pointer;" onclick="window.location.href='prompt-detail.html?id=${p.prompt_id}'">
+                <td><strong>${UI.escapeHtml(p.title)}</strong></td>
+                <td>${UI.escapeHtml(p._model?.name || '')}</td>
+                <td>฿${p.price.toFixed(2)}</td>
+                <td>${UI.renderBadge(p.status)}${p.rejection_reason ? `<div style="font-size:0.75rem;color:var(--danger);margin-top:4px;">${UI.escapeHtml(p.rejection_reason)}</div>` : ''}</td>
+                <td>${p._totalSales || 0}</td>
+                <td>฿${(p._totalRevenue || 0).toFixed(2)}</td>
+                <td>${UI.formatDate(p.created_at)}</td>
+              </tr>`).join('')}</tbody>
+          </table></div>`;
+      }
+      window.filterListings = function(status, btn) {
+        currentFilter = status;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderListings();
+      };
+      renderListings();
+    }
+  </script>
+</body>
+</html>

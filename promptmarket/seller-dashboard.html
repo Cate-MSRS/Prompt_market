@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="padding-top:40px;">
+      <div class="page-header">
+        <h1>📊 Seller Dashboard</h1>
+        <p>Your sales and revenue overview</p>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <h2 style="margin-bottom:20px;">Prompt Performance</h2>
+      <div id="performanceTable"></div>
+    </div>
+  </div>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const session = Auth.requireAuth();
+    if (session) {
+      UI.renderNavbar('listings');
+      const stats = DB.getSellerStats(session.user_id);
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total Prompts</div><div class="stat-value">${stats.totalPrompts}</div></div>
+        <div class="stat-card"><div class="stat-label">Approved</div><div class="stat-value">${stats.approvedPrompts}</div></div>
+        <div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value">${stats.totalSales}</div></div>
+        <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-value">฿${stats.totalRevenue.toFixed(2)}</div></div>
+      `;
+      const prompts = DB.getPromptsBySeller(session.user_id);
+      if (prompts.length) {
+        document.getElementById('performanceTable').innerHTML = `
+          <div class="table-wrap"><table>
+            <thead><tr><th>Prompt</th><th>Status</th><th>Price</th><th>Sales</th><th>Revenue</th></tr></thead>
+            <tbody>${prompts.map(p => `
+              <tr>
+                <td>${UI.escapeHtml(p.title)}</td>
+                <td>${UI.renderBadge(p.status)}</td>
+                <td>฿${p.price.toFixed(2)}</td>
+                <td>${p._totalSales || 0}</td>
+                <td>฿${(p._totalRevenue || 0).toFixed(2)}</td>
+              </tr>`).join('')}</tbody>
+          </table></div>`;
+      } else {
+        document.getElementById('performanceTable').innerHTML = '<div class="empty-state"><h3>No prompts yet</h3></div>';
+      }
+    }
+  </script>
+</body>
+</html>

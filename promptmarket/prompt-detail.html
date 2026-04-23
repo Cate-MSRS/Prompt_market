@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Detail — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="padding-top:40px;">
+      <div id="alertBox"></div>
+      <div id="detailContent"><div class="spinner"></div></div>
+    </div>
+  </div>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    UI.renderNavbar('marketplace');
+    const session = Auth.getSession();
+    const params = new URLSearchParams(window.location.search);
+    const promptId = parseInt(params.get('id'));
+
+    if (!promptId) { document.getElementById('detailContent').innerHTML = '<div class="empty-state"><h3>Prompt not found</h3></div>'; }
+    else {
+      const prompt = DB.getPromptById(promptId);
+      if (!prompt) { document.getElementById('detailContent').innerHTML = '<div class="empty-state"><h3>Prompt not found</h3></div>'; }
+      else {
+        const isOwner = session && session.user_id === prompt.seller_id;
+        const isPurchased = session ? DB.hasUserPurchased(session.user_id, promptId) : false;
+        const isAdmin = session && session.role === 'admin';
+        const coverImg = prompt._images?.find(i => i.is_cover) || prompt._images?.[0];
+        const reviews = DB.getReviewsForPrompt(promptId);
+        const canReview = isPurchased && session && !reviews.find(r => r.reviewer_id === session.user_id);
+
+        document.title = `${prompt.title} — PromptMarket`;
+
+        document.getElementById('detailContent').innerHTML = `
+          <div class="fade-in">
+            <a href="marketplace.html" style="color:var(--text-muted);font-size:0.85rem;">← Back to Marketplace</a>
+            <div class="detail-layout" style="margin-top:20px;">
+              <!-- Left -->
+              <div>
+                <div class="detail-gallery">
+                  ${coverImg ? `<img src="${coverImg.image_url}" alt="${UI.escapeHtml(prompt.title)}">` :
+                    `<div style="height:360px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:var(--radius-lg);font-size:4rem;">⚡</div>`}
+                </div>
+                ${prompt._images?.length > 1 ? `
+                  <div style="display:flex;gap:8px;margin-top:12px;overflow-x:auto;">
+                    ${prompt._images.map(img => `<img src="${img.image_url}" style="width:80px;height:80px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;" onclick="document.querySelector('.detail-gallery img').src='${img.image_url}'">`).join('')}
+                  </div>` : ''}
+
+                <div class="card" style="margin-top:24px;">
+                  <h3 style="margin-bottom:12px;">Description</h3>
+                  <p style="color:var(--text-secondary);white-space:pre-wrap;">${UI.escapeHtml(prompt.description)}</p>
+                </div>
+
+                ${prompt.instructions ? `
+                  <div class="card" style="margin-top:16px;">
+                    <h3 style="margin-bottom:12px;">Usage Instructions</h3>
+                    <p style="color:var(--text-secondary);white-space:pre-wrap;">${UI.escapeHtml(prompt.instructions)}</p>
+                  </div>` : ''}
+
+                <!-- Prompt Text -->
+                <div class="card" style="margin-top:16px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <h3>Prompt Text</h3>
+                    ${(isPurchased || isOwner || isAdmin) ? `<button class="btn btn-sm btn-secondary copy-btn" onclick="UI.copyToClipboard(document.getElementById('promptTextContent').dataset.text, this)">📋 Copy</button>` : ''}
+                  </div>
+                  ${(isPurchased || isOwner || isAdmin) ?
+                    `<div class="prompt-text-box" id="promptTextContent" data-text="${UI.escapeHtml(prompt.prompt_text)}">${UI.escapeHtml(prompt.prompt_text)}</div>` :
+                    `<div class="prompt-text-box prompt-locked">This is a preview of the prompt text that will be revealed after purchase. The actual content is hidden to protect the seller's intellectual property.</div>
+                     <p style="text-align:center;margin-top:12px;color:var(--text-muted);font-size:0.85rem;">🔒 Purchase to unlock full prompt text</p>`}
+                </div>
+
+                <!-- Reviews -->
+                <div class="card" style="margin-top:16px;">
+                  <h3 style="margin-bottom:16px;">Reviews (${reviews.length})</h3>
+                  ${canReview ? `
+                    <div style="padding:16px;background:var(--bg-glass);border-radius:var(--radius-md);margin-bottom:16px;">
+                      <h4 style="margin-bottom:12px;">Write a Review</h4>
+                      <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <div id="reviewStars" data-rating="5">${UI.renderStars(5, true, 'reviewStars')}</div>
+                      </div>
+                      <div class="form-group">
+                        <textarea class="form-textarea" id="reviewComment" placeholder="Share your experience..." style="min-height:80px;"></textarea>
+                      </div>
+                      <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+                    </div>` : ''}
+                  ${reviews.length ? reviews.map(r => `
+                    <div class="review-card">
+                      <div class="review-header">
+                        <div>
+                          <span class="review-author">${UI.escapeHtml(r._reviewer?.username || 'User')}</span>
+                          ${UI.renderStars(r.rating)}
+                        </div>
+                        <span class="review-date">${UI.formatDate(r.created_at)}</span>
+                      </div>
+                      <p class="review-comment">${UI.escapeHtml(r.comment)}</p>
+                    </div>`).join('') : '<p style="color:var(--text-muted);">No reviews yet</p>'}
+                </div>
+              </div>
+
+              <!-- Sidebar -->
+              <div class="detail-sidebar">
+                <div class="card">
+                  <div class="detail-price">฿${prompt.price.toFixed(2)}</div>
+                  <div style="margin-bottom:16px;">
+                    ${UI.renderStars(Math.round(prompt._avgRating))}
+                    <span style="color:var(--text-muted);font-size:0.85rem;margin-left:8px;">${prompt._avgRating.toFixed(1)} (${reviews.length} reviews)</span>
+                  </div>
+                  ${!session ? `<a href="login.html" class="btn btn-primary btn-full btn-lg">Login to Purchase</a>` :
+                    isOwner ? `<div class="alert alert-info" style="margin:0;">This is your prompt</div>` :
+                    isPurchased ? `<div class="alert alert-success" style="margin:0;">✓ Purchased</div>` :
+                    `<button class="btn btn-primary btn-full btn-lg" id="buyBtn" onclick="purchasePrompt()">Buy Now</button>`}
+
+                  <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;">
+                      <span style="color:var(--text-muted);">Model</span>
+                      <span>${UI.escapeHtml(prompt._model?.name || '')}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;">
+                      <span style="color:var(--text-muted);">Seller</span>
+                      <span>${UI.escapeHtml(prompt._seller?.username || '')}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;">
+                      <span style="color:var(--text-muted);">Sales</span>
+                      <span>${prompt.purchase_count}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;">
+                      <span style="color:var(--text-muted);">Status</span>
+                      ${UI.renderBadge(prompt.status)}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                      <span style="color:var(--text-muted);">Listed</span>
+                      <span>${UI.formatDate(prompt.created_at)}</span>
+                    </div>
+                  </div>
+                  ${prompt._tags?.length ? `
+                    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+                      <div class="tags-wrap">${prompt._tags.map(t => `<span class="tag">${UI.escapeHtml(t.name)}</span>`).join('')}</div>
+                    </div>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        window.purchasePrompt = function() {
+          if (!session) { window.location.href = 'login.html'; return; }
+          if (!confirm(`Purchase "${prompt.title}" for ฿${prompt.price.toFixed(2)}?`)) return;
+          try {
+            DB.purchasePrompt(session.user_id, promptId);
+            UI.showAlert('alertBox', 'Purchase successful! You can now access the full prompt.', 'success');
+            setTimeout(() => location.reload(), 1500);
+          } catch (err) { UI.showAlert('alertBox', err.message); }
+        };
+
+        window.submitReview = function() {
+          const rating = parseInt(document.getElementById('reviewStars').dataset.rating) || 5;
+          const comment = document.getElementById('reviewComment').value.trim();
+          if (!comment) { UI.showAlert('alertBox', 'Please write a comment'); return; }
+          try {
+            DB.createReview({ prompt_id: promptId, reviewer_id: session.user_id, rating, comment });
+            UI.showAlert('alertBox', 'Review submitted!', 'success');
+            setTimeout(() => location.reload(), 1000);
+          } catch (err) { UI.showAlert('alertBox', err.message); }
+        };
+      }
+    }
+  </script>
+</body>
+</html>

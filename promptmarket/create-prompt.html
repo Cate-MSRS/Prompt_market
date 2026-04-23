@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Prompt — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="max-width:800px;padding-top:40px;">
+      <div class="page-header"><h1>📝 Create Prompt Listing</h1><p>Share your AI prompts with the world</p></div>
+      <div id="alertBox"></div>
+      <div class="card fade-in">
+        <form id="createForm">
+          <div class="form-group">
+            <label class="form-label" for="title">Title *</label>
+            <input class="form-input" type="text" id="title" placeholder="e.g. Ultimate SEO Blog Writer" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="description">Description *</label>
+            <textarea class="form-textarea" id="description" placeholder="Describe what your prompt does and why it's valuable..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="promptText">Prompt Text * <span style="color:var(--text-muted);font-size:0.75rem;">(hidden until purchased)</span></label>
+            <textarea class="form-textarea" id="promptText" placeholder="Enter the actual prompt text..." style="min-height:200px;" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="instructions">Usage Instructions</label>
+            <textarea class="form-textarea" id="instructions" placeholder="How to use this prompt for best results..."></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+              <label class="form-label" for="price">Price (฿) *</label>
+              <input class="form-input" type="number" id="price" min="1" step="0.01" placeholder="99.00" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="modelSelect">AI Model *</label>
+              <select class="form-select" id="modelSelect" required></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tags</label>
+            <div class="autocomplete-wrap">
+              <input class="form-input" type="text" id="tagSearch" placeholder="Search tags...">
+              <div class="autocomplete-list" id="tagSuggestions"></div>
+            </div>
+            <div class="tags-wrap" id="selectedTags" style="margin-top:8px;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Images</label>
+            <div class="image-upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+              <p style="font-size:1.5rem;margin-bottom:8px;">📁</p>
+              <p>Click to upload images</p>
+              <p style="font-size:0.75rem;margin-top:4px;">First image = cover</p>
+            </div>
+            <input type="file" id="fileInput" multiple accept="image/*" style="display:none;">
+            <div class="image-preview-grid" id="imagePreview"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg">Submit for Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const session = Auth.requireAuth();
+    if (session) {
+      UI.renderNavbar('create');
+      // Models dropdown
+      const models = DB.getAllModels();
+      document.getElementById('modelSelect').innerHTML = models.map(m => `<option value="${m.model_id}">${UI.escapeHtml(m.name)}</option>`).join('');
+
+      // Tags
+      let selectedTagIds = [];
+      const tagSearchEl = document.getElementById('tagSearch');
+      const tagSugEl = document.getElementById('tagSuggestions');
+      const selTagsEl = document.getElementById('selectedTags');
+
+      function renderSelectedTags() {
+        selTagsEl.innerHTML = selectedTagIds.map(tid => {
+          const t = DB.findTagById(tid);
+          return t ? `<span class="tag">${UI.escapeHtml(t.name)} <span class="tag-remove" onclick="removeTag(${tid})">✕</span></span>` : '';
+        }).join('');
+      }
+      window.removeTag = function(tid) { selectedTagIds = selectedTagIds.filter(id => id !== tid); renderSelectedTags(); };
+
+      tagSearchEl.addEventListener('input', () => {
+        const kw = tagSearchEl.value.trim();
+        if (!kw) { tagSugEl.classList.remove('active'); return; }
+        const results = DB.searchTags(kw).filter(t => !selectedTagIds.includes(t.tag_id));
+        if (results.length) {
+          tagSugEl.innerHTML = results.map(t => `<div class="autocomplete-item" onclick="selectTag(${t.tag_id})">${UI.escapeHtml(t.name)}</div>`).join('');
+          tagSugEl.classList.add('active');
+        } else { tagSugEl.classList.remove('active'); }
+      });
+      tagSearchEl.addEventListener('blur', () => setTimeout(() => tagSugEl.classList.remove('active'), 200));
+      window.selectTag = function(tid) {
+        if (!selectedTagIds.includes(tid)) selectedTagIds.push(tid);
+        tagSearchEl.value = '';
+        tagSugEl.classList.remove('active');
+        renderSelectedTags();
+      };
+
+      // Images
+      let imageDataUrls = [];
+      document.getElementById('fileInput').addEventListener('change', e => {
+        Array.from(e.target.files).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            imageDataUrls.push(ev.target.result);
+            renderPreviews();
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+      function renderPreviews() {
+        document.getElementById('imagePreview').innerHTML = imageDataUrls.map((url, i) =>
+          `<div class="image-preview-item">
+            <img src="${url}" alt="Preview">
+            <button type="button" class="image-preview-remove" onclick="removeImage(${i})">✕</button>
+            ${i === 0 ? '<div style="position:absolute;bottom:4px;left:4px;background:var(--accent-1);color:#fff;padding:2px 6px;border-radius:4px;font-size:0.65rem;">Cover</div>' : ''}
+          </div>`
+        ).join('');
+      }
+      window.removeImage = function(i) { imageDataUrls.splice(i, 1); renderPreviews(); };
+
+      // Submit
+      document.getElementById('createForm').addEventListener('submit', e => {
+        e.preventDefault();
+        UI.clearAlert('alertBox');
+        try {
+          const price = parseFloat(document.getElementById('price').value);
+          if (!price || price <= 0) throw new Error('Price must be greater than 0');
+          DB.createPrompt({
+            seller_id: session.user_id,
+            model_id: parseInt(document.getElementById('modelSelect').value),
+            title: document.getElementById('title').value.trim(),
+            description: document.getElementById('description').value.trim(),
+            prompt_text: document.getElementById('promptText').value.trim(),
+            instructions: document.getElementById('instructions').value.trim(),
+            price,
+            tagIds: selectedTagIds,
+            imageDataUrls
+          });
+          UI.showAlert('alertBox', 'Prompt submitted for review! Redirecting...', 'success');
+          setTimeout(() => window.location.href = 'my-listings.html', 1500);
+        } catch (err) { UI.showAlert('alertBox', err.message); }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketplace — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="padding-top:40px;">
+      <div class="page-header"><h1>🛒 Marketplace</h1><p>Discover high-quality AI prompts</p></div>
+
+      <!-- Search & Filters -->
+      <div class="search-bar">
+        <input class="search-input" type="text" id="searchKeyword" placeholder="Search prompts...">
+        <select class="filter-select" id="filterModel">
+          <option value="">All Models</option>
+        </select>
+        <select class="filter-select" id="filterTag">
+          <option value="">All Tags</option>
+        </select>
+        <input class="form-input" type="number" id="minPrice" placeholder="Min ฿" style="width:100px;padding:10px;">
+        <input class="form-input" type="number" id="maxPrice" placeholder="Max ฿" style="width:100px;padding:10px;">
+        <button class="btn btn-primary" onclick="doSearch()">Search</button>
+      </div>
+
+      <div id="resultCount" style="margin-bottom:16px;color:var(--text-muted);font-size:0.85rem;"></div>
+      <div class="prompt-grid" id="promptGrid"></div>
+    </div>
+  </div>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    UI.renderNavbar('marketplace');
+    // Populate filters
+    DB.getAllModels().forEach(m => {
+      document.getElementById('filterModel').innerHTML += `<option value="${m.model_id}">${UI.escapeHtml(m.name)}</option>`;
+    });
+    DB.getAllTags().forEach(t => {
+      document.getElementById('filterTag').innerHTML += `<option value="${t.tag_id}">${UI.escapeHtml(t.name)}</option>`;
+    });
+
+    function doSearch() {
+      const results = DB.searchPrompts({
+        keyword: document.getElementById('searchKeyword').value.trim(),
+        tagIds: document.getElementById('filterTag').value ? [parseInt(document.getElementById('filterTag').value)] : [],
+        modelId: document.getElementById('filterModel').value,
+        minPrice: document.getElementById('minPrice').value,
+        maxPrice: document.getElementById('maxPrice').value
+      });
+      document.getElementById('resultCount').textContent = `${results.length} prompt${results.length !== 1 ? 's' : ''} found`;
+      if (results.length) {
+        document.getElementById('promptGrid').innerHTML = results.map(p => UI.renderPromptCard(p)).join('');
+      } else {
+        document.getElementById('promptGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>No prompts found</h3><p>Try different search terms</p></div>';
+      }
+    }
+    // Search on Enter
+    document.getElementById('searchKeyword').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+    // Initial load
+    doSearch();
+  </script>
+</body>
+</html>

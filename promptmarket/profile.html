@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="max-width:600px;padding-top:40px;">
+      <div class="page-header"><h1>My Profile</h1><p>Update your account information</p></div>
+      <div id="alertBox"></div>
+      <div class="card fade-in">
+        <form id="profileForm">
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input class="form-input" type="text" id="username" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-input" type="email" id="email" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <input class="form-input" type="text" id="role" disabled>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Member Since</label>
+            <input class="form-input" type="text" id="createdAt" disabled>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const session = Auth.requireAuth();
+    if (session) {
+      UI.renderNavbar('profile');
+      const user = DB.findUserById(session.user_id);
+      document.getElementById('username').value = user.username;
+      document.getElementById('email').value = user.email;
+      document.getElementById('role').value = user.role === 'admin' ? 'Administrator' : 'User';
+      document.getElementById('createdAt').value = UI.formatDate(user.created_at);
+      document.getElementById('profileForm').addEventListener('submit', e => {
+        e.preventDefault();
+        try {
+          DB.updateUser(session.user_id, {
+            username: document.getElementById('username').value.trim(),
+            email: document.getElementById('email').value.trim()
+          });
+          UI.showAlert('alertBox', 'Profile updated successfully!', 'success');
+          UI.renderNavbar('profile');
+        } catch (err) { UI.showAlert('alertBox', err.message); }
+      });
+    }
+  </script>
+</body>
+</html>

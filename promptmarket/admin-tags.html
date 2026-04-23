@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tag Management — PromptMarket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="page-wrapper">
+    <div class="container" style="max-width:800px;padding-top:40px;">
+      <div class="page-header"><h1>🏷️ Tag Management</h1><p>Create, edit, and delete tags</p></div>
+      <div id="alertBox"></div>
+
+      <!-- Create Tag -->
+      <div class="card" style="margin-bottom:24px;">
+        <h3 style="margin-bottom:16px;">Create New Tag</h3>
+        <div style="display:flex;gap:12px;">
+          <input class="form-input" type="text" id="newTagName" placeholder="Tag name..." style="flex:1;">
+          <button class="btn btn-primary" onclick="createTag()">Create</button>
+        </div>
+      </div>
+
+      <!-- Tag List -->
+      <div class="card">
+        <h3 style="margin-bottom:16px;">All Tags</h3>
+        <div id="tagList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Tag</h3>
+        <button class="modal-close" onclick="document.getElementById('editModal').classList.remove('active')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="editTagName">Tag Name</label>
+        <input class="form-input" type="text" id="editTagName">
+        <input type="hidden" id="editTagId">
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="document.getElementById('editModal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditTag()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const session = Auth.requireAdmin();
+    if (session) {
+      UI.renderNavbar('admin-tags');
+
+      function renderTags() {
+        const tags = DB.getAllTags();
+        if (!tags.length) { document.getElementById('tagList').innerHTML = '<p style="color:var(--text-muted);">No tags</p>'; return; }
+        document.getElementById('tagList').innerHTML = `
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Name</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody>${tags.map(t => `
+              <tr>
+                <td>${t.tag_id}</td>
+                <td><strong>${UI.escapeHtml(t.name)}</strong></td>
+                <td>${UI.formatDate(t.created_at)}</td>
+                <td>
+                  <button class="btn btn-sm btn-secondary" onclick="openEditTag(${t.tag_id}, '${UI.escapeHtml(t.name)}')">Edit</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteTag(${t.tag_id})">Delete</button>
+                </td>
+              </tr>`).join('')}</tbody>
+          </table></div>`;
+      }
+
+      window.createTag = function() {
+        const name = document.getElementById('newTagName').value.trim();
+        if (!name) { UI.showAlert('alertBox', 'Enter a tag name'); return; }
+        try { DB.createTag(name); document.getElementById('newTagName').value = ''; UI.showAlert('alertBox', 'Tag created!', 'success'); renderTags(); }
+        catch (err) { UI.showAlert('alertBox', err.message); }
+      };
+
+      window.openEditTag = function(id, name) {
+        document.getElementById('editTagId').value = id;
+        document.getElementById('editTagName').value = name;
+        document.getElementById('editModal').classList.add('active');
+      };
+
+      window.saveEditTag = function() {
+        const id = parseInt(document.getElementById('editTagId').value);
+        const name = document.getElementById('editTagName').value.trim();
+        if (!name) { alert('Enter a name'); return; }
+        try { DB.updateTag(id, name); document.getElementById('editModal').classList.remove('active'); UI.showAlert('alertBox', 'Tag updated!', 'success'); renderTags(); }
+        catch (err) { UI.showAlert('alertBox', err.message); }
+      };
+
+      window.deleteTag = function(id) {
+        if (!confirm('Delete this tag?')) return;
+        try { DB.deleteTag(id); UI.showAlert('alertBox', 'Tag deleted', 'success'); renderTags(); }
+        catch (err) { UI.showAlert('alertBox', err.message); }
+      };
+
+      renderTags();
+    }
+  </script>
+</body>
+</html>
